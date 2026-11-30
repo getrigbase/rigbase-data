@@ -15693,7 +15693,7 @@
    ],
    "source": "https://omlx.ai/benchmarks/performance/4hvu4xm0",
    "source2": "https://omlx.ai/benchmarks/performance/12l3uri9",
-   "note": "Public oMLX benchmark results dated 30 Nov 2026 on a 60-core M2 Ultra with 64 GB, three same-settings runs of the plain MLX 4-bit file with no speculative decoding: 94.3 tok/s at 1k, 100.6 at 4k and 72.9 tok/s at 64k. Prefill 1,085-1,516 tok/s at 1k-4k and 660.3 tok/s at 64k (TTFT 99 s for a 65,536-token prompt). Peak MLX memory 19.4-24.1 GB. Batched on the 1k run: 148.0 tok/s at batch 2, 231.3 at batch 4 (aggregate, not listed). Because there is no MTP, these are plain-decode figures that do not depend on draft acceptance; a 2023 Mac Studio still runs this MoE at about 100 tok/s.",
+   "note": "Public oMLX benchmark results dated 30 Nov 2026 on a 60-core M2 Ultra with 64 GB, three same-settings runs of the plain MLX 4-bit file with no speculative decoding: 94.3 tok/s at 1k, 100.6 at 4k and 72.9 tok/s at 64k. Prefill 1,085-1,516 tok/s at 1k-4k and 660.3 tok/s at 64k (TTFT 99 s for a 65,536-token prompt). Peak MLX memory 19.4-24.1 GB. Batched on the 1k run: 148.0 tok/s at batch 2, 231.3 at batch 4 (aggregate, not listed). Because there is no MTP, these are plain-decode figures that do not depend on draft acceptance; a 2023-generation M2 Ultra still runs this MoE at about 100 tok/s.",
    "page_url": "https://getrigbase.com/builds/omlx-m2-ultra-60c-64gb-qwen36-35b-a3b-mlx-4bit/"
   },
   {
