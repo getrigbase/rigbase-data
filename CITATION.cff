@@ -20,7 +20,7 @@ keywords:
   - llama.cpp
   - home AI
 abstract: >-
-  411 real home AI builds and 1074 measured local-LLM generation speeds
+  417 real home AI builds and 1082 measured local-LLM generation speeds
   (tokens/sec) across 77 models. Every row links to its original public source.
-  Snapshot mirrored from https://getrigbase.com/data/ (generated 2026-12-06).
-date-released: "2026-12-06"
+  Snapshot mirrored from https://getrigbase.com/data/ (generated 2026-12-07).
+date-released: "2026-12-07"

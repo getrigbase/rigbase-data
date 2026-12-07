@@ -8,16 +8,16 @@ This repository mirrors the free RigBase dataset:
 
 | | |
 |---|---|
-| Builds | **411** |
-| Measured results | **1074** |
+| Builds | **417** |
+| Measured results | **1082** |
 | Models | **77** |
-| Snapshot generated | **2026-12-06** (from getrigbase.com/data/) |
+| Snapshot generated | **2026-12-07** (from getrigbase.com/data/) |
 
 Every number links to its original public source (llama.cpp discussions, llama-bench databases, blogs, GitHub repos, Mia's AI Lab recipes, and similar). RigBase collects and normalises these numbers; it does **not** re-measure them or invent estimates for the `tps` column.
 
 ## Files
 
-- `builds.csv` — one row per measured result (1074 rows)
+- `builds.csv` — one row per measured result (1082 rows)
 - `builds.json` — one object per build with parts + nested results
 - `LICENSE` — CC BY 4.0
 - `CITATION.cff` — machine-readable citation
