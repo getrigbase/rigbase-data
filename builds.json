@@ -2,7 +2,7 @@
  "name": "RigBase: measured local LLM speeds on home AI hardware",
  "license": "https://creativecommons.org/licenses/by/4.0/",
  "attribution": "RigBase (getrigbase.com), CC BY 4.0. Each row keeps its original source URL.",
- "generated": "2026-12-15",
+ "generated": "2026-12-16",
  "builds": [
   {
    "slug": "dual-3090-ryzen-3700x",
@@ -5895,7 +5895,7 @@
      "quant": "EXL3 3.5 bpw + DSpark",
      "engine": "TensorFold TP4, 4 nodes, 1 stream",
      "tps": 78,
-     "how": "Single-stream prose decode as published in Tech2wild's recipe README (bertholomus/deepseek-v4.1-tensorfold-tp4-4xgb10 (3.5 bpw lane; counting excluded)).",
+     "how": "Single-stream prose decode of the bertholomus 3.5 bpw lane (counting excluded), now archived, as published in Tech2wild's earlier front README (archive/README-before-cleanup.md, commit 876b216).",
      "context": "1M",
      "spec_decode": "DSpark"
     },
@@ -5955,17 +5955,101 @@
      "how": "Tech2wild's bench (prompt set v1, temperature 0, thinking off, per-stream tok/s after the first token), 2026-12-14, as published in runs/2026-12-14-1214/README.md (commit 227f61d). vLLM 1214 lane, coding category, one stream (1017g: 76.3).",
      "context": "300K (1,460,652-token KV pool)",
      "spec_decode": "DSpark k=5"
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 checkpoint, Tech2wild EXL3 4.0 bpw pack (ExLlamaV3, mul1) + Keys 1214 wo_b overlay (layers 10-35, re-quantized to EXL3; uncensored variant) + DSpark drafts",
+     "engine": "TensorFold TP4 (tf1214p: bertholomus deepseek-v41-zig-tp4 5940208 + 28 patches, Mia's AI Lab patches by reference), 4 nodes, 1 stream",
+     "tps": 75,
+     "how": "Tech2wild's bench (prompt set v1, temperature 0, thinking off, per-stream tok/s), 2026-12-15, as published in runs/2026-12-15-1214-exl3-keys-uncensored/README.md (commit 876b216); bench at a 16,777,216-position pool. Tech2wild's fleet default (exl1214k) since 2026-12-15 16:00 UTC. 8-category C1: 108.7 tok/s per stream, 94.7 aggregate; 194.0 aggregate at 6 users. Pack: 4.02 bpw (experts 4, head 6), 41 shards, about 289 GB; engine reports 90.37 GiB on rank 0 vs 95.80 on native weights. Cold prefill 8-23% slower than native. The Keys (drowzeys) overlay is an abliteration that removes safety refusals (gated on Hugging Face behind a Responsible Use Agreement, not redistributed); Tech2wild advises a stock lane for agents that act on untrusted content.",
+     "context": "1,048,576 per request, 16 streams (max measured KV pool 32,505,856 positions)",
+     "spec_decode": "DSpark drafts (--drafts 1)",
+     "prefill_tps": 2754.8,
+     "prefill_tokens": 93335,
+     "prefill_metric": "cold prefill, 93,335-token prompt in 33.88 s (run README)",
+     "ttft_s": 33.88,
+     "ttft_tokens": 93335,
+     "est_ttft_8k_s_calculated": 2.97
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 checkpoint, Tech2wild EXL3 4.0 bpw pack (ExLlamaV3, mul1) + Keys 1214 wo_b overlay (layers 10-35, re-quantized to EXL3; uncensored variant) + DSpark drafts",
+     "engine": "TensorFold TP4 (tf1214p: bertholomus deepseek-v41-zig-tp4 5940208 + 28 patches, Mia's AI Lab patches by reference), 4 nodes, 1 stream",
+     "tps": 142.9,
+     "how": "Tech2wild's bench (prompt set v1, temperature 0, thinking off, per-stream tok/s), 2026-12-15, as published in runs/2026-12-15-1214-exl3-keys-uncensored/README.md (commit 876b216); bench at a 16,777,216-position pool. Coding category, one stream (format 157.1, math 124.2, json 112.9). The 1017 EXL3 4.0 bpw lane is within 3% (README). The Keys (drowzeys) overlay is an abliteration that removes safety refusals (gated on Hugging Face behind a Responsible Use Agreement, not redistributed); Tech2wild advises a stock lane for agents that act on untrusted content.",
+     "context": "1,048,576 per request, 16 streams (max measured KV pool 32,505,856 positions)",
+     "spec_decode": "DSpark drafts (--drafts 1)"
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 checkpoint, native FP8 dense + MXFP4 experts + Keys 1214 wo_b overlay (layers 10-35; uncensored variant) + DSpark drafts",
+     "engine": "TensorFold TP4 (tf1214p: bertholomus deepseek-v41-zig-tp4 5940208 + 28 patches, Mia's AI Lab patches by reference), 4 nodes, 1 stream",
+     "tps": 72.7,
+     "how": "Tech2wild's bench (prompt set v1, temperature 0, thinking off, per-stream tok/s), 2026-12-15, as published in runs/2026-12-15-1214-exl3-keys-uncensored/README.md (commit 876b216); bench at a 16,777,216-position pool. Native-weights uncensored lane (tf1214k), now the rollback; same engine as stock tf1214p. 8-category C1: 97.4 tok/s per stream, 85.1 aggregate; 163.6 aggregate at 6 users. The Keys (drowzeys) overlay is an abliteration that removes safety refusals (gated on Hugging Face behind a Responsible Use Agreement, not redistributed); Tech2wild advises a stock lane for agents that act on untrusted content.",
+     "context": "1,048,576 per request, 16 streams (max measured KV pool 27,262,976 positions)",
+     "spec_decode": "DSpark drafts (--drafts 1)",
+     "prefill_tps": 3003.1,
+     "prefill_tokens": 93335,
+     "prefill_metric": "cold prefill, 93,335-token prompt in 31.08 s (results/compare_tf1214k_vs_exl1214k.md)",
+     "ttft_s": 31.08,
+     "ttft_tokens": 93335,
+     "est_ttft_8k_s_calculated": 2.73
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 checkpoint, native FP8 dense + MXFP4 experts + Keys 1214 wo_b overlay (layers 10-35; uncensored variant) + DSpark drafts",
+     "engine": "TensorFold TP4 (tf1214p: bertholomus deepseek-v41-zig-tp4 5940208 + 28 patches, Mia's AI Lab patches by reference), 4 nodes, 1 stream",
+     "tps": 123.8,
+     "how": "Tech2wild's bench (prompt set v1, temperature 0, thinking off, per-stream tok/s), 2026-12-15, as published in runs/2026-12-15-1214-exl3-keys-uncensored/README.md (commit 876b216); bench at a 16,777,216-position pool. Native-weights uncensored lane (tf1214k), coding category, one stream. The Keys (drowzeys) overlay is an abliteration that removes safety refusals (gated on Hugging Face behind a Responsible Use Agreement, not redistributed); Tech2wild advises a stock lane for agents that act on untrusted content.",
+     "context": "1,048,576 per request, 16 streams (max measured KV pool 27,262,976 positions)",
+     "spec_decode": "DSpark drafts (--drafts 1)"
     }
    ],
    "source": "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks",
-   "source2": "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/227f61dd2bf216e05456503bc36429216eebdeb5/README.md",
-   "note": "Numbers by Tech2wild (tonyd2wild); bertholomus/deepseek-v4.1-tensorfold-tp4-4xgb10 (3.5 bpw lane; counting excluded). RigBase read the GitHub README on 2026-10-28, re-read it on 2026-12-15 (commit 227f61d) and checked each figure against the text. RigBase did not re-run it. Speculative decoding (MTP/DFlash/DSpark) inflates predictable text; these rows prefer prose/code over counting peaks. Recipe license: MIT.",
+   "source2": "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/876b2163e47275be652347254fba0e57bd51e514/README.md",
+   "note": "Numbers by Tech2wild (tonyd2wild); bertholomus/deepseek-v4.1-tensorfold-tp4-4xgb10 (3.5 bpw lane; counting excluded). RigBase read the GitHub README on 2026-10-28, re-read it on 2026-12-15 (commit 227f61d) and 2026-12-16 (commit 876b216) and checked each figure against the text. RigBase did not re-run it. Speculative decoding (MTP/DFlash/DSpark) inflates predictable text; these rows prefer prose/code over counting peaks. Recipe license: MIT.",
    "tony_id": "DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks",
    "credit": "Tech2wild (tonyd2wild); bertholomus/deepseek-v4.1-tensorfold-tp4-4xgb10 (3.5 bpw lane; counting excluded)",
-   "source3": "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/227f61dd2bf216e05456503bc36429216eebdeb5/runs/2026-12-14-1214-tensorfold-native/README.md",
+   "source3": "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/876b2163e47275be652347254fba0e57bd51e514/runs/2026-12-15-1214-exl3-keys-uncensored/README.md",
    "credit_links": [
     [
-     "Tech2wild (tonyd2wild): README at commit 227f61d",
+     "Tech2wild (tonyd2wild): README at commit 876b216",
+     "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/876b2163e47275be652347254fba0e57bd51e514/README.md"
+    ],
+    [
+     "Tech2wild: 1214 EXL3 uncensored lane run (2026-12-15)",
+     "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/876b2163e47275be652347254fba0e57bd51e514/runs/2026-12-15-1214-exl3-keys-uncensored/README.md"
+    ],
+    [
+     "Tech2wild: 1214 TensorFold uncensored lane run (2026-12-15)",
+     "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/876b2163e47275be652347254fba0e57bd51e514/runs/2026-12-15-1214-tensorfold-keys-uncensored/README.md"
+    ],
+    [
+     "Tech2wild: max KV pool run (2026-12-15)",
+     "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/876b2163e47275be652347254fba0e57bd51e514/runs/2026-12-15-1214-kv-max/README.md"
+    ],
+    [
+     "Tech2wild: earlier front README (3.5 bpw lane figures), archive/README-before-cleanup.md",
+     "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/876b2163e47275be652347254fba0e57bd51e514/archive/README-before-cleanup.md"
+    ],
+    [
+     "Tech2wild: DeepSeek-V4.1-Flash-1214 EXL3 4.0 bpw pack (MIT)",
+     "https://huggingface.co/Tech2wild/DeepSeek-V4.1-Flash-1214-EXL3-4.0bpw"
+    ],
+    [
+     "turboderp: ExLlamaV3 (MIT)",
+     "https://github.com/turboderp-org/exllamav3"
+    ],
+    [
+     "anoane: DeepSeek V4.1 support in ExLlamaV3 (PR #449)",
+     "https://github.com/turboderp-org/exllamav3/pull/449"
+    ],
+    [
+     "drowzeys (Keys): 1214 wo_b overlay (MIT, gated)",
+     "https://huggingface.co/drowzeys/keys-DeepSeekv4.1-1214-unleashed-diablo"
+    ],
+    [
+     "Tech2wild (tonyd2wild): README at commit 227f61d (1214 native / vLLM lanes)",
      "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/227f61dd2bf216e05456503bc36429216eebdeb5/README.md"
     ],
     [
@@ -5991,6 +6075,10 @@
     [
      "TensorFold (Ash Hart and contributors)",
      "https://github.com/ashhart/TensorFold"
+    ],
+    [
+     "Lucas Peters (indexer alignment fix), Mauvis Ledford, Hironori Uchikawa, SvangenStudios, BobClawblaw (credited in Mia's changelog)",
+     "https://github.com/tonyd2wild/DeepSeek-V4.1-Flash-TP2-and-TP4-DGX-Sparks/blob/876b2163e47275be652347254fba0e57bd51e514/CREDITS.md"
     ],
     [
      "DeepSeek-AI: DeepSeek-V4.1-Flash-1214 (MIT)",
