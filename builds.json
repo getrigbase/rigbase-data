@@ -2,7 +2,7 @@
  "name": "RigBase: measured local LLM speeds on home AI hardware",
  "license": "https://creativecommons.org/licenses/by/4.0/",
  "attribution": "RigBase (getrigbase.com), CC BY 4.0. Each row keeps its original source URL.",
- "generated": "2026-12-31",
+ "generated": "2027-01-01",
  "builds": [
   {
    "slug": "dual-3090-ryzen-3700x",
@@ -25779,7 +25779,7 @@
   },
   {
    "slug": "mia-2x-dgx-spark-deepseek-v4-1-flash-1214-2x-dgx-sparks",
-   "title": "2x DGX Spark: DeepSeek V4.1 Flash (1214) EXL3 2.92 bpw (mul1) on TensorFold Zig, 64.5 tok/s (Mia's AI Lab recipe)",
+   "title": "2x DGX Spark: DeepSeek V4.1 Flash (1214) DERISKED EXL3 2.92 bpw (mul1) on TensorFold Zig v1.7.0, 65.7 tok/s (Mia's AI Lab recipe)",
    "gpus": "2x Nvidia GB10 (unified, DGX Spark)",
    "vram_gb": 256,
    "cpu": "Nvidia GB10 Grace (Arm) per node",
@@ -25793,24 +25793,110 @@
    "results": [
     {
      "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 DERISKED EXL3 2.92 bpw (mul1, optional) + FP8 MLA KV + DSpark",
+     "engine": "TensorFold Zig, recipe v1.7.0, 2 nodes, 1 stream",
+     "tps": 65.7,
+     "context": "1M · 1.5M shared pool",
+     "how": "Single-stream prose decode from Mia's AI Lab sparkDash table in the GitHub README, temperature 1.0, thinking on, top_k 20. Measured on two DGX Sparks with the optional DERISKED weights (DERISKED=1); the recipe default is DERISKED=0. EXPERT_TOPP=0.85, DSpark drafts on, dual-rail 200 GbE RoCEv2. TTFT 236 ms at one stream. Aggregate multi-stream decode: 99.5 tok/s (x2, 52.4 each), 142.8 (x4, 37.2 each). Prefill 3,339.8 tok/s at 4K, 3,528.1 at 32K and 3,110.3 at 256K. This is the default prefill configuration; faster prefill in v1.7.2 is opt-in. Credits: recipe by Mia's AI Lab (MiaAI-Lab, Apache-2.0); upstream TensorFold by Ash Hart (ashhart/TensorFold); EXL3 by turboderp (ExLlamaV3); model by DeepSeek. Source: https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/blob/308cad0fea33d3fddb29c8f4a483b84fa8ae1882/README.md",
+     "spec_decode": "DSpark"
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 DERISKED EXL3 2.92 bpw (mul1, optional) + FP8 MLA KV + DSpark",
+     "engine": "TensorFold Zig, recipe v1.7.2, optional PREFILL_FAST=1, 2 nodes, 1 stream",
+     "tps": 66.6,
+     "prefill_tps": 4389,
+     "prefill_tokens": 32000,
+     "prefill_len": "32k",
+     "prefill_metric": "prompt processing",
+     "context": "1M · 1.5M shared pool",
+     "how": "Single-stream prose decode from the v1.7.2 live verification on spark7 + spark8 with DERISKED=1. Opt-in bit-exact PREFILL_FAST=1 with PREFILL_PIECES=0 (paired segments); default is PREFILL_FAST=0. Cold prefill: 3,571 tok/s at 4K, 3,951 at 8K, 4,276 at 16K, 4,389 at 32K, 4,422 at 64K, 4,403 at 128K and 4,293 at 256K. With PREFILL_PIECES=1, which lets active decode streams continue during long prompts, cold prefill was 4,121 tok/s at 32K, 4,131 at 64K, 4,080 at 128K and 3,969 at 256K. Fast prefill by @totallyareaa (PR #380). Credits: recipe by Mia's AI Lab (MiaAI-Lab, Apache-2.0); upstream TensorFold by Ash Hart (ashhart/TensorFold); EXL3 by turboderp (ExLlamaV3); model by DeepSeek. Source: https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/blob/308cad0fea33d3fddb29c8f4a483b84fa8ae1882/CHANGELOG.md",
+     "spec_decode": "DSpark",
+     "est_ttft_8k_s_calculated": 1.87
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 DERISKED EXL3 2.92 bpw (mul1, optional) + FP8 MLA KV + DSpark",
+     "engine": "TensorFold Zig, recipe v1.7.2, optional PREFILL_FAST=2, 2 nodes, 1 stream",
+     "tps": 66.1,
+     "prefill_tps": 4654,
+     "prefill_tokens": 32000,
+     "prefill_len": "32k",
+     "prefill_metric": "prompt processing",
+     "context": "1M · 1.5M shared pool",
+     "how": "Single-stream prose decode from the v1.7.2 live verification on spark7 + spark8 with DERISKED=1. Opt-in PREFILL_FAST=2 with PREFILL_PIECES=0: FP16 expert intermediates and EXPERT_TOPP=0.85 during prefill; replies can differ slightly. Cold prefill: 3,573 tok/s at 4K, 4,242 at 8K, 4,598 at 16K, 4,654 at 32K, 4,852 at 64K, 4,777 at 128K and 4,614 at 256K. Fast prefill by @totallyareaa (PR #380). Credits: recipe by Mia's AI Lab (MiaAI-Lab, Apache-2.0); upstream TensorFold by Ash Hart (ashhart/TensorFold); EXL3 by turboderp (ExLlamaV3); model by DeepSeek. Source: https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/blob/308cad0fea33d3fddb29c8f4a483b84fa8ae1882/CHANGELOG.md",
+     "spec_decode": "DSpark",
+     "est_ttft_8k_s_calculated": 1.76
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
      "quant": "1214 checkpoint, EXL3 2.92 bpw (mul1) + FP8 MLA KV + DSpark",
-     "engine": "TensorFold Zig, 2 nodes, 1 stream",
+     "engine": "TensorFold Zig, measured at v1.5.0, 2 nodes, 1 stream",
+     "tps": 66.2,
+     "prefill_tps": 3005.7,
+     "prefill_tokens": 32000,
+     "prefill_len": "32k",
+     "prefill_metric": "prompt processing",
+     "context": "1M · 1.5M shared pool",
+     "how": "Single-stream prose decode from Mia's AI Lab recipe page, temperature 1.0, thinking on, top_k 20. The recipe page (v1.6.1) states that decode and prefill were measured at v1.5.0. sparkDash on spark5 + spark6, EXPERT_TOPP=0.85, DSpark drafts on. Checkpoint Mia-AiLab/DeepSeek-V4.1-Flash-1214-EXL3-v3-2.9bpw. TTFT 260 ms at one stream. Aggregate multi-stream decode: 93.3 tok/s (x2, 48.3 each), 114.2 (x3, 40.0 each), 129.6 (x4, 35.6 each). Prefill 2,688.7 tok/s at 4K, 3,005.7 at 32K and 2,327.9 at 256K. 1M context per stream in a 1,572,864-token shared FP8 MLA KV pool, up to 4 streams. Credits: recipe by Mia's AI Lab (MiaAI-Lab, Apache-2.0); upstream TensorFold by Ash Hart (ashhart/TensorFold); EXL3 by turboderp (ExLlamaV3); model by DeepSeek. Source: https://mia-ai.net/models/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks",
+     "spec_decode": "DSpark",
+     "est_ttft_8k_s_calculated": 2.73
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 checkpoint, EXL3 2.92 bpw (mul1) + FP8 MLA KV + DSpark",
+     "engine": "TensorFold Zig, optional low-latency preset (v1.4.2), 2 nodes, 1 stream",
+     "tps": 82.4,
+     "context": "1.5M shared pool",
+     "how": "Author-reported single-user sampled prose decode at temperature 1.0 for the optional low-latency preset scripts/local.sh.c1-example by @npushkarev. Measured by its author on two DGX Sparks with v1.4.2 plus the #236 FP8 scratch fix, driver 595.112.07, 1.5M pool, vision on. The preset uses PARALLEL=2 and retains EXPERT_TOPP=0.85, which is lossy. Other author-reported figures: 71.6 tok/s greedy prose, 120.5 tok/s fresh code, 3,039 tok/s cold prefill at 103K. No code or prediction-copy figure is used as the headline decode. Credits: recipe by Mia's AI Lab (MiaAI-Lab, Apache-2.0); upstream TensorFold by Ash Hart (ashhart/TensorFold); EXL3 by turboderp (ExLlamaV3); model by DeepSeek. Source: https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/blob/308cad0fea33d3fddb29c8f4a483b84fa8ae1882/README.md",
+     "spec_decode": "DSpark"
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 checkpoint, EXL3 2.92 bpw (mul1) + FP8 MLA KV + DSpark",
+     "engine": "TensorFold Zig (previous, temperature 0.7), 2 nodes, 1 stream",
      "tps": 64.5,
      "prefill_tps": 3016.1,
      "prefill_tokens": 32000,
      "prefill_len": "32k",
      "prefill_metric": "prompt processing, as listed on Mia's recipe card",
      "context": "1M · 2M shared pool",
-     "how": "Single-stream decode as published on Mia's AI Lab recipe card (Decode speed, one stream). Peak throughput 117.9 tok/s ×4 streams. sparkDash prose probe, temperature 0.7, top_k 20, thinking on, DSpark drafts, EXPERT_TOPP=0.85, TP=2 over dual-rail 200 GbE RoCE v2, 2.0M-token shared FP8 MLA KV pool, 1M per stream, up to 4 streams (README). TTFT 270 ms at one stream. The 117.9 tok/s peak is the aggregate of four streams (31.4 each); multi-stream prose: 91.8 (x2), 102.7 (x3). Prefill 2,734.2 tok/s at 4K, 2,375.6 at 256K. At temperature 1.0 the README lists 60.4 tok/s one stream; code 86-93. Checkpoint: Mia's EXL3 1.7.1 mul1 2.92 bpw quant of DeepSeek-V4.1-Flash-1214 (~99 GiB of weights per Spark). Engine: upstream TensorFold by Ash Hart (github.com/ashhart/TensorFold, 83b5b7f1) + 74 Mia patches; EXL3 format by turboderp (ExLlamaV3). This recipe replaces Mia's 1017 two-Spark recipe in the same repository (the 1017 version stays at tag v1017). README read at commit 209f390.",
+     "how": "Historical result published before the v1.5.0 measurement. Single-stream decode as published on Mia's AI Lab recipe card (Decode speed, one stream). Peak throughput 117.9 tok/s ×4 streams. sparkDash prose probe, temperature 0.7, top_k 20, thinking on, DSpark drafts, EXPERT_TOPP=0.85, TP=2 over dual-rail 200 GbE RoCE v2, 2.0M-token shared FP8 MLA KV pool, 1M per stream, up to 4 streams (README). TTFT 270 ms at one stream. The 117.9 tok/s peak is the aggregate of four streams (31.4 each); multi-stream prose: 91.8 (x2), 102.7 (x3). Prefill 2,734.2 tok/s at 4K, 2,375.6 at 256K. At temperature 1.0 the README lists 60.4 tok/s one stream; code 86-93. Checkpoint: Mia's EXL3 1.7.1 mul1 2.92 bpw quant of DeepSeek-V4.1-Flash-1214 (~99 GiB of weights per Spark). Engine: upstream TensorFold by Ash Hart (github.com/ashhart/TensorFold, 83b5b7f1) + 74 Mia patches; EXL3 format by turboderp (ExLlamaV3). This recipe replaces Mia's 1017 two-Spark recipe in the same repository (the 1017 version stays at tag v1017). README read at commit 209f390.",
      "spec_decode": "DSpark",
      "est_ttft_8k_s_calculated": 2.72
     }
    ],
    "source": "https://mia-ai.net/models/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks",
    "source2": "https://mia-ai.net/models",
-   "note": "Recipe and numbers by Mia's AI Lab (mia-ai.net), recipe last updated 2026-12-23; RigBase read the recipe card on 2026-12-28 and checked the decode figure against the recipe page. RigBase did not re-run it. Prefill is prompt-processing speed on a 32k prompt where listed.",
+   "note": "Recipe and numbers by Mia's AI Lab (mia-ai.net); RigBase read the recipe page and GitHub on 2027-01-01. RigBase did not re-run it. The first result is the latest default-prefill measurement from the GitHub README (v1.7.0), using optional DERISKED weights. Followed by optional fast-prefill results, the 66.2 tok/s v1.5.0 result currently shown on Mia's recipe page with the default weights, an optional single-user preset reported by @npushkarev, and the earlier 64.5 tok/s result.",
    "mia_id": "DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks",
-   "source3": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks",
+   "source3": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/blob/308cad0fea33d3fddb29c8f4a483b84fa8ae1882/README.md",
+   "credit_links": [
+    [
+     "Mia's AI Lab recipe page",
+     "https://mia-ai.net/models/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks"
+    ],
+    [
+     "MiaAI-Lab two-Spark changelog (v1.7.0–v1.7.2)",
+     "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/blob/308cad0fea33d3fddb29c8f4a483b84fa8ae1882/CHANGELOG.md"
+    ],
+    [
+     "TensorFold by Ash Hart",
+     "https://github.com/ashhart/TensorFold"
+    ],
+    [
+     "Fast prefill by @totallyareaa",
+     "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/pull/380"
+    ],
+    [
+     "Low-latency preset by @npushkarev",
+     "https://github.com/npushkarev"
+    ],
+    [
+     "Full recipe credits",
+     "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-2x-DGX-Sparks/blob/308cad0fea33d3fddb29c8f4a483b84fa8ae1882/CREDITS.md"
+    ]
+   ],
    "page_url": "https://getrigbase.com/builds/mia-2x-dgx-spark-deepseek-v4-1-flash-1214-2x-dgx-sparks/"
   },
   {
@@ -25865,7 +25951,7 @@
   },
   {
    "slug": "mia-dgx-spark-deepseek-v4-1-flash-1214-one-dgx-spark",
-   "title": "DGX Spark: DeepSeek V4.1 Flash (1214) EXL3 1.55 bpw (mul1) on TensorFold Zig, 34 tok/s (Mia's AI Lab recipe)",
+   "title": "DGX Spark: DeepSeek V4.1 Flash (1214) EXL3 1.55 bpw (mul1) on TensorFold Zig, 43-45 tok/s (Mia's AI Lab recipe)",
    "gpus": "Nvidia GB10 (unified)",
    "vram_gb": 128,
    "cpu": "Nvidia GB10 Grace (Arm)",
@@ -25880,23 +25966,54 @@
     {
      "model": "DeepSeek V4.1 Flash",
      "quant": "1214 checkpoint, EXL3 1.55 bpw (mul1) + 5-bit MLA KV + DSpark + Vision",
-     "engine": "TensorFold Zig, 1 stream",
+     "engine": "TensorFold Zig, 2026-12-31 (patches 0001-0131), 1 stream",
+     "tps": "43-45",
+     "context": "1M · 1M shared pool (recipe default)",
+     "how": "Single-stream prose decode at temperature 1.0, published as a 43-45 tok/s range in Mia's AI Lab GitHub changelog for 2026-12-31 (kernel optimizations in patches 0103-0120). Four concurrent streams: 86-87 tok/s aggregate. Cold prefill 2,420-2,537 tok/s across 16K-64K prompts; no separate 32K figure is published. Mia's recipe page still shows the earlier 34 tok/s sparkDash measurement. Requires headless mode and spark-attic. Credits: recipe and kernel optimizations by Mia's AI Lab (MiaAI-Lab, Apache-2.0); TensorFold by Ash Hart (ashhart/TensorFold); spark-attic by bertholomus; EXL3 by turboderp; model by DeepSeek; additional community fixes by @Yearly1825, @FelineStateMachine, @crescit, @elliotxin and others listed in CREDITS.md. Source: https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark/blob/033001022e006c381022a33b5238ae3c6237e903/CHANGELOG.md",
+     "spec_decode": "DSpark"
+    },
+    {
+     "model": "DeepSeek V4.1 Flash",
+     "quant": "1214 checkpoint, EXL3 1.55 bpw (mul1) + 5-bit MLA KV + DSpark + Vision",
+     "engine": "TensorFold Zig (previous, patches 0001-0102), 1 stream",
      "tps": 34,
      "prefill_tps": 2118,
      "prefill_tokens": 32000,
      "prefill_len": "32k",
      "prefill_metric": "prompt processing, as listed on Mia's recipe card",
      "context": "1M · 1M shared pool",
-     "how": "Single-stream decode as published on Mia's AI Lab recipe card (Decode speed, one stream). Peak throughput 59.8 tok/s ×4 streams. sparkDash prose probe, temperature 1.0, top_k 20, thinking on, DSpark drafts (3 adaptive 1.50 bpw MTP layers), native streaming BF16 CUDA Vision, 5-bit MLA KV, full 1M context / 1M shared KV pool (4 slots), TP=1 on a single 128 GB DGX Spark (README). TTFT 322 ms at one stream. The 59.8 tok/s peak is the aggregate of four streams (16.2 each); multi-stream prose: 49.0 (x2, 25.5 each), 56.7 (x3, 19.5 each). Prefill 2,058.2 tok/s at 4K, 2,145.2 at 8K, 2,118.0 at 32K, 2,052.1 at 64K, 1,931.5 at 128K, 1,749.9 at 256K. Checkpoint Mia-AiLab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark (MIT, commit 79cfc0c): 108.475 GiB on disk (104.715 GiB 1.55 bpw text backbone + 2.856 GiB DSpark + 0.904 GiB Vision) plus ~188.83 GiB external FP8 Engram tables (original shards 47-48) streamed via NVMe O_DIRECT; KL 0.05035 and 93.43% top-1 vs official 1214 FP8/MXFP4 over 123 held-out 4K conversations (INT8 default), 76.28% 4-suite macro avg vs 77.20% for 2x Spark 2.9 bpw (98.8% retained). Requires headless mode (multi-user.target), spark-attic (+2,044 MiB display carveout, 2,043 MiB used), and nothing else running on the Spark. Credits: TensorFold by Ash Hart (github.com/ashhart/TensorFold + GB10 patches 0001-0102), spark-attic by bertholomus (github.com/bertholomus/spark-attic), EXL3 by turboderp (ExLlamaV3), base model by DeepSeek (MIT), recipe and quant by Mia's AI Lab. README read at commit b08c320.",
+     "how": "Historical sparkDash result published before the 2026-12-31 kernel optimizations. Single-stream decode as published on Mia's AI Lab recipe card (Decode speed, one stream). Peak throughput 59.8 tok/s ×4 streams. sparkDash prose probe, temperature 1.0, top_k 20, thinking on, DSpark drafts (3 adaptive 1.50 bpw MTP layers), native streaming BF16 CUDA Vision, 5-bit MLA KV, full 1M context / 1M shared KV pool (4 slots), TP=1 on a single 128 GB DGX Spark (README). TTFT 322 ms at one stream. The 59.8 tok/s peak is the aggregate of four streams (16.2 each); multi-stream prose: 49.0 (x2, 25.5 each), 56.7 (x3, 19.5 each). Prefill 2,058.2 tok/s at 4K, 2,145.2 at 8K, 2,118.0 at 32K, 2,052.1 at 64K, 1,931.5 at 128K, 1,749.9 at 256K. Checkpoint Mia-AiLab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark (MIT, commit 79cfc0c): 108.475 GiB on disk (104.715 GiB 1.55 bpw text backbone + 2.856 GiB DSpark + 0.904 GiB Vision) plus ~188.83 GiB external FP8 Engram tables (original shards 47-48) streamed via NVMe O_DIRECT; KL 0.05035 and 93.43% top-1 vs official 1214 FP8/MXFP4 over 123 held-out 4K conversations (INT8 default), 76.28% 4-suite macro avg vs 77.20% for 2x Spark 2.9 bpw (98.8% retained). Requires headless mode (multi-user.target), spark-attic (+2,044 MiB display carveout, 2,043 MiB used), and nothing else running on the Spark. Credits: TensorFold by Ash Hart (github.com/ashhart/TensorFold + GB10 patches 0001-0102), spark-attic by bertholomus (github.com/bertholomus/spark-attic), EXL3 by turboderp (ExLlamaV3), base model by DeepSeek (MIT), recipe and quant by Mia's AI Lab. README read at commit b08c320.",
      "spec_decode": "DSpark",
      "est_ttft_8k_s_calculated": 3.87
     }
    ],
    "source": "https://mia-ai.net/models/DeepSeek-V4.1-Flash-1214-One-DGX-Spark",
    "source2": "https://mia-ai.net/models",
-   "note": "Recipe and numbers by Mia's AI Lab (mia-ai.net), recipe last updated 2026-12-17; RigBase read the recipe card on 2026-12-28 and checked the decode figure against the recipe page. RigBase did not re-run it. Prefill is prompt-processing speed on a 32k prompt where listed.",
+   "note": "Recipe and numbers by Mia's AI Lab (mia-ai.net); RigBase read the recipe page and GitHub on 2027-01-01. RigBase did not re-run it. The first result is the 2026-12-31 GitHub changelog range; the second is the earlier measurement still shown on Mia's recipe page.",
    "mia_id": "DeepSeek-V4.1-Flash-1214-One-DGX-Spark",
-   "source3": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark",
+   "source3": "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark/blob/033001022e006c381022a33b5238ae3c6237e903/CHANGELOG.md",
+   "credit_links": [
+    [
+     "Mia's AI Lab recipe page",
+     "https://mia-ai.net/models/DeepSeek-V4.1-Flash-1214-One-DGX-Spark"
+    ],
+    [
+     "MiaAI-Lab single-Spark changelog",
+     "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark/blob/033001022e006c381022a33b5238ae3c6237e903/CHANGELOG.md"
+    ],
+    [
+     "TensorFold by Ash Hart",
+     "https://github.com/ashhart/TensorFold"
+    ],
+    [
+     "spark-attic by bertholomus",
+     "https://github.com/bertholomus/spark-attic"
+    ],
+    [
+     "Full recipe credits",
+     "https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-One-DGX-Spark/blob/033001022e006c381022a33b5238ae3c6237e903/CREDITS.md"
+    ]
+   ],
    "page_url": "https://getrigbase.com/builds/mia-dgx-spark-deepseek-v4-1-flash-1214-one-dgx-spark/"
   },
   {
@@ -30194,6 +30311,1282 @@
     }
    ],
    "page_url": "https://getrigbase.com/builds/pedrozdebug-rx-7600-8gb-qwen4-35b-a3b-vulkan/"
+  },
+  {
+   "slug": "omlx-m1-max-32c-32gb-qwen4-35b-a3b-oq3e-mtp-0101",
+   "title": "Apple M1 Max 32 GB (32c): Qwen4 35B-A3B MLX oQ3e-mtp at 61.7 tok/s @ 1K (oMLX v0.8.9)",
+   "gpus": "Apple M1 Max (32-core GPU, unified)",
+   "vram_gb": 32,
+   "cpu": "Apple M1 Max",
+   "motherboard": "",
+   "ram": "32 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.9. MoE expert offload was off.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/ph41q7es",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2027-01-01 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3e-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 61.7,
+     "spec_decode": "MTP",
+     "context": "1K tokens, Code (Python), 18.3 GB peak",
+     "how": "oMLX benchmark detail page ph41q7es; one request.",
+     "prefill_tps": 413.2,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 19.83
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3e-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 58.6,
+     "spec_decode": "MTP",
+     "context": "4K tokens, Code (Python), 18.4 GB peak",
+     "how": "oMLX benchmark detail page ph41q7es; one request.",
+     "prefill_tps": 686.3,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 11.94
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3e-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 75.0,
+     "spec_decode": "MTP",
+     "context": "8K tokens, Code (Python), 18.5 GB peak",
+     "how": "oMLX benchmark detail page ph41q7es; one request.",
+     "prefill_tps": 679.9,
+     "prefill_tokens": 8192,
+     "prefill_len": "8K",
+     "prefill_metric": "Prefill at 8K context, tok/s",
+     "est_ttft_8k_s_calculated": 12.05
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3e-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 66.3,
+     "spec_decode": "MTP",
+     "context": "16K tokens, Code (Python), 18.7 GB peak",
+     "how": "oMLX benchmark detail page ph41q7es; one request.",
+     "prefill_tps": 696.0,
+     "prefill_tokens": 16384,
+     "prefill_len": "16K",
+     "prefill_metric": "Prefill at 16K context, tok/s",
+     "est_ttft_8k_s_calculated": 11.77
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3e-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 41.3,
+     "spec_decode": "MTP",
+     "context": "32K tokens, Code (Python), 19.2 GB peak",
+     "how": "oMLX benchmark detail page ph41q7es; one request.",
+     "prefill_tps": 700.3,
+     "prefill_tokens": 32768,
+     "prefill_len": "32K",
+     "prefill_metric": "Prefill at 32K context, tok/s",
+     "est_ttft_8k_s_calculated": 11.7
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3e-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 45.7,
+     "spec_decode": "MTP",
+     "context": "64K tokens, Code (Python), 20.0 GB peak",
+     "how": "oMLX benchmark detail page ph41q7es; one request.",
+     "prefill_tps": 667.1,
+     "prefill_tokens": 65536,
+     "prefill_len": "64K",
+     "prefill_metric": "Prefill at 64K context, tok/s",
+     "est_ttft_8k_s_calculated": 12.28
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m1-max-32c-32gb-qwen4-35b-a3b-oq3e-mtp-0101/"
+  },
+  {
+   "slug": "omlx-m1-pro-14c-32gb-qwen4-35b-a3b-4-bit-0101",
+   "title": "Apple M1 Pro 32 GB (14c): Qwen4 35B-A3B MLX 4-bit at 45.5 tok/s @ 1K (oMLX v0.8.9)",
+   "gpus": "Apple M1 Pro (14-core GPU, unified)",
+   "vram_gb": 32,
+   "cpu": "Apple M1 Pro",
+   "motherboard": "",
+   "ram": "32 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.9. MoE expert offload was off. Qwen4 PLE SSD offload was on.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/su1t5776",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2026-12-31 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.9",
+     "tps": 45.5,
+     "spec_decode": "off",
+     "context": "1K tokens, Code (Python), 20.6 GB peak",
+     "how": "oMLX benchmark detail page su1t5776; one request.",
+     "prefill_tps": 232.2,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 35.28
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.9",
+     "tps": 40.8,
+     "spec_decode": "off",
+     "context": "4K tokens, Code (Python), 20.5 GB peak",
+     "how": "oMLX benchmark detail page su1t5776; one request.",
+     "prefill_tps": 301.7,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 27.15
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.9",
+     "tps": 39.2,
+     "spec_decode": "off",
+     "context": "8K tokens, Code (Python), 20.6 GB peak",
+     "how": "oMLX benchmark detail page su1t5776; one request.",
+     "prefill_tps": 330.8,
+     "prefill_tokens": 8192,
+     "prefill_len": "8K",
+     "prefill_metric": "Prefill at 8K context, tok/s",
+     "est_ttft_8k_s_calculated": 24.76
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m1-pro-14c-32gb-qwen4-35b-a3b-4-bit-0101/"
+  },
+  {
+   "slug": "omlx-m1-pro-16c-16gb-qwen4-35b-a3b-oq3h-ngram-mtp-0101",
+   "title": "Apple M1 Pro 16 GB (16c): Qwen4 35B-A3B MLX oQ3h-ngram-mtp at 14.6 tok/s @ 1K (oMLX v0.8.10.dev2)",
+   "gpus": "Apple M1 Pro (16-core GPU, unified)",
+   "vram_gb": 16,
+   "cpu": "Apple M1 Pro",
+   "motherboard": "",
+   "ram": "16 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.10.dev2. MoE expert offload was on (resident fraction 0.17). Qwen4 PLE SSD offload was on. Affine8 KV 8-bit. Development release. TurboQuant KV cache was on.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/ivu5l1rd",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2026-12-31 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3h-ngram-mtp",
+     "engine": "oMLX v0.8.10.dev2 (MTP)",
+     "tps": 14.6,
+     "spec_decode": "MTP",
+     "context": "1K tokens, Code (Python), 6.8 GB peak",
+     "how": "oMLX benchmark detail page ivu5l1rd; one request.",
+     "prefill_tps": 107.4,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 76.28
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3h-ngram-mtp",
+     "engine": "oMLX v0.8.10.dev2 (MTP)",
+     "tps": 15.5,
+     "spec_decode": "MTP",
+     "context": "4K tokens, Code (Python), 7.6 GB peak",
+     "how": "oMLX benchmark detail page ivu5l1rd; one request.",
+     "prefill_tps": 282.7,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 28.98
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m1-pro-16c-16gb-qwen4-35b-a3b-oq3h-ngram-mtp-0101/"
+  },
+  {
+   "slug": "omlx-m2-pro-16c-32gb-qwen4-35b-a3b-oq3h-ngram-mtp-0101",
+   "title": "Apple M2 Pro 32 GB (16c): Qwen4 35B-A3B MLX oQ3h-ngram-mtp at 50.1 tok/s @ 1K (oMLX v0.8.10.dev2)",
+   "gpus": "Apple M2 Pro (16-core GPU, unified)",
+   "vram_gb": 32,
+   "cpu": "Apple M2 Pro",
+   "motherboard": "",
+   "ram": "32 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.10.dev2. MoE expert offload was off. Qwen4 PLE SSD offload was on. TurboQuant KV 8-bit. Development release. TurboQuant KV cache was on.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/1sug135s",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2027-01-01 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3h-ngram-mtp",
+     "engine": "oMLX v0.8.10.dev2 (MTP)",
+     "tps": 50.1,
+     "spec_decode": "MTP",
+     "context": "1K tokens, Code (Python), 18.7 GB peak",
+     "how": "oMLX benchmark detail page 1sug135s; one request.",
+     "prefill_tps": 209.0,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 39.2
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3h-ngram-mtp",
+     "engine": "oMLX v0.8.10.dev2 (MTP)",
+     "tps": 39.4,
+     "spec_decode": "MTP",
+     "context": "4K tokens, Code (Python), 18.8 GB peak",
+     "how": "oMLX benchmark detail page 1sug135s; one request.",
+     "prefill_tps": 380.0,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 21.56
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m2-pro-16c-32gb-qwen4-35b-a3b-oq3h-ngram-mtp-0101/"
+  },
+  {
+   "slug": "omlx-m2-pro-19c-32gb-qwen4-35b-a3b-oq3h-mtp-0101",
+   "title": "Apple M2 Pro 32 GB (19c): Qwen4 35B-A3B MLX oQ3h-mtp at 58.2 tok/s @ 1K (oMLX v0.8.9)",
+   "gpus": "Apple M2 Pro (19-core GPU, unified)",
+   "vram_gb": 32,
+   "cpu": "Apple M2 Pro",
+   "motherboard": "",
+   "ram": "32 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.9. MoE expert offload was off.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/fu2tj500",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2026-12-31 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3h-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 58.2,
+     "spec_decode": "MTP",
+     "context": "1K tokens, Code (Python), 18.7 GB peak",
+     "how": "oMLX benchmark detail page fu2tj500; one request.",
+     "prefill_tps": 355.9,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 23.02
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX oQ3h-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 54.8,
+     "spec_decode": "MTP",
+     "context": "4K tokens, Code (Python), 18.8 GB peak",
+     "how": "oMLX benchmark detail page fu2tj500; one request.",
+     "prefill_tps": 394.4,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 20.77
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m2-pro-19c-32gb-qwen4-35b-a3b-oq3h-mtp-0101/"
+  },
+  {
+   "slug": "omlx-m2-max-30c-32gb-qwen4-35b-a3b-4-bit-0101",
+   "title": "Apple M2 Max 32 GB (30c): Qwen4 35B-A3B MLX 4-bit at 85.6 tok/s @ 1K (oMLX v0.8.10.dev2)",
+   "gpus": "Apple M2 Max (30-core GPU, unified)",
+   "vram_gb": 32,
+   "cpu": "Apple M2 Max",
+   "motherboard": "",
+   "ram": "32 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.10.dev2. MoE expert offload was off. Development release.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/j2tzyfq7",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2027-01-01 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.10.dev2",
+     "tps": 85.6,
+     "spec_decode": "off",
+     "context": "1K tokens, Code (Python), 20.4 GB peak",
+     "how": "oMLX benchmark detail page j2tzyfq7; one request.",
+     "prefill_tps": 450.7,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 18.18
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.10.dev2",
+     "tps": 78.3,
+     "spec_decode": "off",
+     "context": "4K tokens, Code (Python), 20.6 GB peak",
+     "how": "oMLX benchmark detail page j2tzyfq7; one request.",
+     "prefill_tps": 802.0,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 10.21
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.10.dev2",
+     "tps": 80.7,
+     "spec_decode": "off",
+     "context": "8K tokens, Code (Python), 20.7 GB peak",
+     "how": "oMLX benchmark detail page j2tzyfq7; one request.",
+     "prefill_tps": 1061.0,
+     "prefill_tokens": 8192,
+     "prefill_len": "8K",
+     "prefill_metric": "Prefill at 8K context, tok/s",
+     "est_ttft_8k_s_calculated": 7.72
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.10.dev2",
+     "tps": 80.0,
+     "spec_decode": "off",
+     "context": "16K tokens, Code (Python), 20.9 GB peak",
+     "how": "oMLX benchmark detail page j2tzyfq7; one request.",
+     "prefill_tps": 1063.0,
+     "prefill_tokens": 16384,
+     "prefill_len": "16K",
+     "prefill_metric": "Prefill at 16K context, tok/s",
+     "est_ttft_8k_s_calculated": 7.71
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m2-max-30c-32gb-qwen4-35b-a3b-4-bit-0101/"
+  },
+  {
+   "slug": "omlx-m1-ultra-48c-128gb-muse-glimmer-1-5-30b-oq4e-0101",
+   "title": "Apple M1 Ultra 128 GB (48c): Muse Glimmer 1.5 30B MLX oQ4e at 27.2 tok/s @ 1K (oMLX v0.8.10.dev2)",
+   "gpus": "Apple M1 Ultra (48-core GPU, unified)",
+   "vram_gb": 128,
+   "cpu": "Apple M1 Ultra",
+   "motherboard": "",
+   "ram": "128 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.10.dev2. MoE expert offload was off. Development release.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/xhtv5r86",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2027-01-01 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Muse Glimmer 1.5 30B",
+     "quant": "MLX oQ4e",
+     "engine": "oMLX v0.8.10.dev2",
+     "tps": 27.2,
+     "spec_decode": "off",
+     "context": "1K tokens, Code (Mixed), 16.2 GB peak",
+     "how": "oMLX benchmark detail page xhtv5r86; one request.",
+     "prefill_tps": 165.7,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 49.44
+    },
+    {
+     "model": "Muse Glimmer 1.5 30B",
+     "quant": "MLX oQ4e",
+     "engine": "oMLX v0.8.10.dev2",
+     "tps": 26.9,
+     "spec_decode": "off",
+     "context": "4K tokens, Code (Mixed), 16.4 GB peak",
+     "how": "oMLX benchmark detail page xhtv5r86; one request.",
+     "prefill_tps": 163.1,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 50.23
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m1-ultra-48c-128gb-muse-glimmer-1-5-30b-oq4e-0101/"
+  },
+  {
+   "slug": "omlx-m1-pro-14c-32gb-lfm2-5-24b-a2b-4-bit-0101",
+   "title": "Apple M1 Pro 32 GB (14c): LFM2.5 24B-A2B MLX 4-bit at 66.7 tok/s @ 1K (oMLX v0.8.9)",
+   "gpus": "Apple M1 Pro (14-core GPU, unified)",
+   "vram_gb": 32,
+   "cpu": "Apple M1 Pro",
+   "motherboard": "",
+   "ram": "32 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.9. MoE expert offload was off. Float16 Activations.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/4lsnf15l",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2027-01-01 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "LFM2.5 24B-A2B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.9",
+     "tps": 66.7,
+     "spec_decode": "off",
+     "context": "1K tokens, Code (Python), 13.4 GB peak",
+     "how": "oMLX benchmark detail page 4lsnf15l; one request.",
+     "prefill_tps": 533.7,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 15.35
+    },
+    {
+     "model": "LFM2.5 24B-A2B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.9",
+     "tps": 63.9,
+     "spec_decode": "off",
+     "context": "4K tokens, Code (Python), 13.6 GB peak",
+     "how": "oMLX benchmark detail page 4lsnf15l; one request.",
+     "prefill_tps": 617.8,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 13.26
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m1-pro-14c-32gb-lfm2-5-24b-a2b-4-bit-0101/"
+  },
+  {
+   "slug": "omlx-m1-max-32c-32gb-gpt-oss-20b-mxfp4-q8-0101",
+   "title": "Apple M1 Max 32 GB (32c): gpt-oss 20B MLX MXFP4-Q8 at 67.5 tok/s @ 1K (oMLX v0.8.9)",
+   "gpus": "Apple M1 Max (32-core GPU, unified)",
+   "vram_gb": 32,
+   "cpu": "Apple M1 Max",
+   "motherboard": "",
+   "ram": "32 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.9. MoE expert offload was off.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/0hx9b8b6",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2027-01-01 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "gpt-oss 20B",
+     "quant": "MLX MXFP4-Q8",
+     "engine": "oMLX v0.8.9",
+     "tps": 67.5,
+     "spec_decode": "off",
+     "context": "1K tokens, Code (Python), 11.8 GB peak",
+     "how": "oMLX benchmark detail page 0hx9b8b6; one request.",
+     "prefill_tps": 654.8,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 12.51
+    },
+    {
+     "model": "gpt-oss 20B",
+     "quant": "MLX MXFP4-Q8",
+     "engine": "oMLX v0.8.9",
+     "tps": 64.1,
+     "spec_decode": "off",
+     "context": "4K tokens, Code (Python), 12.1 GB peak",
+     "how": "oMLX benchmark detail page 0hx9b8b6; one request.",
+     "prefill_tps": 652.1,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 12.56
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m1-max-32c-32gb-gpt-oss-20b-mxfp4-q8-0101/"
+  },
+  {
+   "slug": "omlx-m1-max-32c-32gb-inkling-2-mini-oq4e-mtp-0101",
+   "title": "Apple M1 Max 32 GB (32c): Inkling 2 Mini MLX oQ4e-mtp at 41.5 tok/s @ 1K (oMLX v0.8.9)",
+   "gpus": "Apple M1 Max (32-core GPU, unified)",
+   "vram_gb": 32,
+   "cpu": "Apple M1 Max",
+   "motherboard": "",
+   "ram": "32 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.9. MoE expert offload was off.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/nznwodm9",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2027-01-01 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Inkling 2 Mini",
+     "quant": "MLX oQ4e-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 41.5,
+     "spec_decode": "MTP",
+     "context": "1K tokens, Code (Python), 18.0 GB peak",
+     "how": "oMLX benchmark detail page nznwodm9; one request.",
+     "prefill_tps": 486.9,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 16.82
+    },
+    {
+     "model": "Inkling 2 Mini",
+     "quant": "MLX oQ4e-mtp",
+     "engine": "oMLX v0.8.9 (MTP)",
+     "tps": 43.9,
+     "spec_decode": "MTP",
+     "context": "4K tokens, Code (Python), 18.9 GB peak",
+     "how": "oMLX benchmark detail page nznwodm9; one request.",
+     "prefill_tps": 490.0,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 16.72
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m1-max-32c-32gb-inkling-2-mini-oq4e-mtp-0101/"
+  },
+  {
+   "slug": "omlx-m3-max-30c-36gb-qwen4-35b-a3b-4-bit-0101",
+   "title": "Apple M3 Max 36 GB (30c): Qwen4 35B-A3B MLX 4-bit at 94.5 tok/s @ 1K (oMLX v0.8.10.dev2)",
+   "gpus": "Apple M3 Max (30-core GPU, unified)",
+   "vram_gb": 36,
+   "cpu": "Apple M3 Max",
+   "motherboard": "",
+   "ram": "36 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.10.dev2. MoE expert offload was off. Development release.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/dbsz3abb",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2026-12-31 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.10.dev2",
+     "tps": 94.5,
+     "spec_decode": "off",
+     "context": "1K tokens, Code (Python), 20.4 GB peak",
+     "how": "oMLX benchmark detail page dbsz3abb; one request.",
+     "prefill_tps": 710.1,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 11.54
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.10.dev2",
+     "tps": 86.3,
+     "spec_decode": "off",
+     "context": "4K tokens, Code (Python), 20.5 GB peak",
+     "how": "oMLX benchmark detail page dbsz3abb; one request.",
+     "prefill_tps": 930.4,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 8.8
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m3-max-30c-36gb-qwen4-35b-a3b-4-bit-0101/"
+  },
+  {
+   "slug": "omlx-m3-max-40c-64gb-qwen4-35b-a3b-4-bit-0101",
+   "title": "Apple M3 Max 64 GB (40c): Qwen4 35B-A3B MLX 4-bit at 88.5 tok/s @ 1K (oMLX v0.8.9)",
+   "gpus": "Apple M3 Max (40-core GPU, unified)",
+   "vram_gb": 64,
+   "cpu": "Apple M3 Max",
+   "motherboard": "",
+   "ram": "64 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "oMLX community benchmark (chassis not recorded by oMLX; labelled by chip only). oMLX v0.8.9. MoE expert offload was off.",
+   "cost": null,
+   "currency": "",
+   "source": "https://omlx.ai/benchmarks/performance/vj9rzi6w",
+   "credit": "oMLX Community Benchmarks",
+   "note": "Uploaded 2027-01-01 to oMLX. Thermal state: nominal. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.9",
+     "tps": 88.5,
+     "spec_decode": "off",
+     "context": "1K tokens, Code (Python), 31.2 GB peak",
+     "how": "oMLX benchmark detail page vj9rzi6w; one request.",
+     "prefill_tps": 1408.0,
+     "prefill_tokens": 1024,
+     "prefill_len": "1K",
+     "prefill_metric": "Prefill at 1K context, tok/s",
+     "est_ttft_8k_s_calculated": 5.82
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit",
+     "engine": "oMLX v0.8.9",
+     "tps": 79.6,
+     "spec_decode": "off",
+     "context": "4K tokens, Code (Python), 31.3 GB peak",
+     "how": "oMLX benchmark detail page vj9rzi6w; one request.",
+     "prefill_tps": 1561.0,
+     "prefill_tokens": 4096,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K context, tok/s",
+     "est_ttft_8k_s_calculated": 5.25
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/omlx-m3-max-40c-64gb-qwen4-35b-a3b-4-bit-0101/"
+  },
+  {
+   "slug": "soratronix-m5-max-128gb-splash-qwen4-glimmer",
+   "title": "Apple M5 Max 128 GB: Qwen4 35B-A3B and Muse Glimmer 1.5 30B with Splash and LM Studio",
+   "gpus": "Apple M5 Max (40-core GPU, unified)",
+   "vram_gb": 128,
+   "cpu": "Apple M5 Max",
+   "motherboard": "",
+   "ram": "128 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "macOS 26. Chassis not stated; labelled by chip only.",
+   "cost": null,
+   "currency": "",
+   "source": "https://github.com/soratronix/Local-LLM-Benchmark",
+   "credit": "soratronix (Local-LLM-Benchmark)",
+   "note": "Measured 2027-01-01. Splash and LM Studio use different engines, so the difference is not due to drafting alone. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit (lmstudio-community)",
+     "engine": "Splash 1.9.3 (DFlash2)",
+     "tps": 402.0,
+     "spec_decode": "DFlash2",
+     "context": "code, short prompt; measured 2027-01-01",
+     "how": "Author-reported. Splash with its DFlash2 draft."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit (lmstudio-community)",
+     "engine": "Splash 1.9.3 (DFlash2)",
+     "tps": 239.0,
+     "spec_decode": "DFlash2",
+     "context": "explanation, short prompt; measured 2027-01-01",
+     "how": "Author-reported. Splash with its DFlash2 draft."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit (lmstudio-community)",
+     "engine": "Splash 1.9.3 (DFlash2)",
+     "tps": 280.0,
+     "spec_decode": "DFlash2",
+     "context": "refactor, short prompt; measured 2027-01-01",
+     "how": "Author-reported. Splash with its DFlash2 draft."
+    },
+    {
+     "model": "Muse Glimmer 1.5 30B",
+     "quant": "GGUF INT4-Q4_K",
+     "engine": "Splash 1.9.3 (DFlash2)",
+     "tps": 198.0,
+     "spec_decode": "DFlash2",
+     "context": "code, short prompt; measured 2027-01-01",
+     "how": "Author-reported. Splash with its DFlash2 draft."
+    },
+    {
+     "model": "Muse Glimmer 1.5 30B",
+     "quant": "GGUF INT4-Q4_K",
+     "engine": "Splash 1.9.3 (DFlash2)",
+     "tps": 126.0,
+     "spec_decode": "DFlash2",
+     "context": "explanation, short prompt; measured 2027-01-01",
+     "how": "Author-reported. Splash with its DFlash2 draft."
+    },
+    {
+     "model": "Muse Glimmer 1.5 30B",
+     "quant": "GGUF INT4-Q4_K",
+     "engine": "Splash 1.9.3 (DFlash2)",
+     "tps": 115.0,
+     "spec_decode": "DFlash2",
+     "context": "refactor, short prompt; measured 2027-01-01",
+     "how": "Author-reported. Splash with its DFlash2 draft."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit (lmstudio-community)",
+     "engine": "LM Studio",
+     "tps": 78.0,
+     "spec_decode": "off",
+     "context": "code, short prompt; measured 2027-01-01",
+     "how": "Author-reported. LM Studio without a draft; different engine from the draft runs."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit (lmstudio-community)",
+     "engine": "LM Studio",
+     "tps": 77.0,
+     "spec_decode": "off",
+     "context": "explanation, short prompt; measured 2027-01-01",
+     "how": "Author-reported. LM Studio without a draft; different engine from the draft runs."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "MLX 4-bit (lmstudio-community)",
+     "engine": "LM Studio",
+     "tps": 76.0,
+     "spec_decode": "off",
+     "context": "refactor, short prompt; measured 2027-01-01",
+     "how": "Author-reported. LM Studio without a draft; different engine from the draft runs."
+    },
+    {
+     "model": "Muse Glimmer 1.5 30B",
+     "quant": "GGUF INT4-Q4_K",
+     "engine": "LM Studio",
+     "tps": 29.0,
+     "spec_decode": "off",
+     "context": "code, short prompt; measured 2027-01-01",
+     "how": "Author-reported. LM Studio without a draft; different engine from the draft runs."
+    },
+    {
+     "model": "Muse Glimmer 1.5 30B",
+     "quant": "GGUF INT4-Q4_K",
+     "engine": "LM Studio",
+     "tps": 29.0,
+     "spec_decode": "off",
+     "context": "explanation, short prompt; measured 2027-01-01",
+     "how": "Author-reported. LM Studio without a draft; different engine from the draft runs."
+    },
+    {
+     "model": "Muse Glimmer 1.5 30B",
+     "quant": "GGUF INT4-Q4_K",
+     "engine": "LM Studio",
+     "tps": 28.0,
+     "spec_decode": "off",
+     "context": "refactor, short prompt; measured 2027-01-01",
+     "how": "Author-reported. LM Studio without a draft; different engine from the draft runs."
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/soratronix-m5-max-128gb-splash-qwen4-glimmer/"
+  },
+  {
+   "slug": "bobsled-mac-studio-m1-ultra-128gb-qwen4",
+   "title": "Mac Studio M1 Ultra 128 GB: Qwen4 35B-A3B at 204 tok/s prose with Bobsled",
+   "gpus": "Apple M1 Ultra (64-core GPU, unified, Mac Studio)",
+   "vram_gb": 128,
+   "cpu": "Apple M1 Ultra (20 CPU cores)",
+   "motherboard": "",
+   "ram": "128 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "Explicitly a Mac Studio. Bobsled custom Metal engine; n-gram table read from SSD during inference.",
+   "cost": null,
+   "currency": "",
+   "source": "https://github.com/AlexBrandes/bobsled",
+   "credit": "AlexBrandes (Bobsled)",
+   "note": "Only single-request results are listed. The source also reports aggregate throughput for 2, 4 and 8 concurrent requests. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 414.0,
+     "spec_decode": "two draft models",
+     "context": "code, 400 output tokens",
+     "how": "Single request; median of three runs; greedy decoding, thinking off.",
+     "batch": 1
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 276.0,
+     "spec_decode": "two draft models",
+     "context": "JSON, 400 output tokens",
+     "how": "Single request; median of three runs; greedy decoding, thinking off.",
+     "batch": 1
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 204.0,
+     "spec_decode": "two draft models",
+     "context": "prose, 400 output tokens",
+     "how": "Single request; median of three runs; greedy decoding, thinking off.",
+     "batch": 1
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 443.0,
+     "spec_decode": "two draft models",
+     "context": "structured, 400 output tokens",
+     "how": "Single request; median of three runs; greedy decoding, thinking off.",
+     "batch": 1
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 192.0,
+     "spec_decode": "two draft models",
+     "context": "4K prompt, cold cache",
+     "how": "Single request; median of three runs; greedy decoding, thinking off. TTFT 1.9 s.",
+     "batch": 1,
+     "prefill_tps": 2350.0,
+     "prefill_len": "4K",
+     "prefill_metric": "Prefill at 4K prompt, tok/s"
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 196.0,
+     "spec_decode": "two draft models",
+     "context": "8K prompt, cold cache",
+     "how": "Single request; median of three runs; greedy decoding, thinking off. TTFT 3.7 s.",
+     "batch": 1,
+     "prefill_tps": 2280.0,
+     "prefill_len": "8K",
+     "prefill_metric": "Prefill at 8K prompt, tok/s"
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 182.0,
+     "spec_decode": "two draft models",
+     "context": "16K prompt, cold cache",
+     "how": "Single request; median of three runs; greedy decoding, thinking off. TTFT 7.8 s.",
+     "batch": 1,
+     "prefill_tps": 2137.0,
+     "prefill_len": "16K",
+     "prefill_metric": "Prefill at 16K prompt, tok/s"
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 179.0,
+     "spec_decode": "two draft models",
+     "context": "32K prompt, cold cache",
+     "how": "Single request; median of three runs; greedy decoding, thinking off. TTFT 15.8 s.",
+     "batch": 1,
+     "prefill_tps": 2096.0,
+     "prefill_len": "32K",
+     "prefill_metric": "Prefill at 32K prompt, tok/s"
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 178.0,
+     "spec_decode": "two draft models",
+     "context": "64K prompt, cold cache",
+     "how": "Single request; median of three runs; greedy decoding, thinking off. TTFT 32.4 s.",
+     "batch": 1,
+     "prefill_tps": 2029.0,
+     "prefill_len": "64K",
+     "prefill_metric": "Prefill at 64K prompt, tok/s"
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "4-bit EAC experts",
+     "engine": "Bobsled",
+     "tps": 162.0,
+     "spec_decode": "two draft models",
+     "context": "128K prompt, cold cache",
+     "how": "Single request; median of three runs; greedy decoding, thinking off. TTFT 67.7 s.",
+     "batch": 1,
+     "prefill_tps": 1939.0,
+     "prefill_len": "128K",
+     "prefill_metric": "Prefill at 128K prompt, tok/s"
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/bobsled-mac-studio-m1-ultra-128gb-qwen4/"
+  },
+  {
+   "slug": "poentje-mac-mini-m4-16gb-qwen4-qwen36",
+   "title": "Mac mini M4 16 GB: Qwen4 35B-A3B and Qwen3.6 35B-A3B streamed from SSD with Poentje",
+   "gpus": "Apple M4 (unified, Mac mini)",
+   "vram_gb": 16,
+   "cpu": "Apple M4",
+   "motherboard": "",
+   "ram": "16 GB unified memory",
+   "psu": "",
+   "power": "",
+   "other": "Explicitly a 16 GB Mac mini M4. Work-in-progress llama.cpp fork streaming MoE experts from SSD.",
+   "cost": null,
+   "currency": "",
+   "source": "https://github.com/9rada/POENTJE-MoE-streaming",
+   "credit": "9rada (POENTJE-MoE-streaming)",
+   "note": "Author reports no swap growth. The older paired runs used a larger expert window than the 2026-12-31 runs. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+     "engine": "Poentje (llama.cpp fork, MTP)",
+     "tps": 24.4,
+     "spec_decode": "MTP",
+     "context": "23 Dutch and English questions, 2 runs; 2026-12-31",
+     "how": "Author-reported."
+    },
+    {
+     "model": "Qwen3.6 35B-A3B",
+     "quant": "Unsloth UD-IQ3_S experts, Q6_K core",
+     "engine": "Poentje (llama.cpp fork) (MTP)",
+     "tps": 35.9,
+     "spec_decode": "MTP (3 draft tokens)",
+     "context": "24 Dutch and English questions, temperature 0; 2026-12-27",
+     "how": "Author-reported."
+    },
+    {
+     "model": "Qwen3.6 35B-A3B",
+     "quant": "Unsloth UD-IQ3_S experts, Q6_K core",
+     "engine": "Poentje (llama.cpp fork)",
+     "tps": 27.0,
+     "spec_decode": "off",
+     "context": "24 Dutch and English questions, temperature 0; 2026-12-27",
+     "how": "Author-reported."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+     "engine": "Poentje (llama.cpp fork) (MTP)",
+     "tps": 26.0,
+     "spec_decode": "MTP (1 draft token)",
+     "context": "41 Dutch and English questions, temperature 0; 2026-12-24",
+     "how": "Author-reported."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "ISTA-DASLab GSQ-RCO IQ3_XXS",
+     "engine": "Poentje (llama.cpp fork)",
+     "tps": 23.1,
+     "spec_decode": "off",
+     "context": "41 Dutch and English questions, temperature 0; 2026-12-24",
+     "how": "Author-reported."
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/poentje-mac-mini-m4-16gb-qwen4-qwen36/"
+  },
+  {
+   "slug": "slipstream-rx-9070-xt-16gb-qwen4-windows",
+   "title": "Radeon RX 9070 XT 16 GB: Qwen4 35B-A3B at 188 tok/s prose with Slipstream on Windows",
+   "gpus": "1x AMD Radeon RX 9070 XT 16 GB",
+   "vram_gb": 16,
+   "cpu": "",
+   "motherboard": "",
+   "ram": "",
+   "psu": "",
+   "power": "",
+   "other": "Windows 11. The repository setup downloads Mia-AiLab Qwen4-35B-A3B-EXL3-v3-16GB; the benchmark table identifies the format only as EXL3.",
+   "cost": null,
+   "currency": "",
+   "source": "https://github.com/SleepyTotem/slipstream",
+   "credit": "SleepyTotem (slipstream)",
+   "note": "Only new code, reasoning and prose are listed. The source also reports faster file-repeat and file-edit workloads. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 290.0,
+     "spec_decode": "prompt lookup",
+     "context": "New code; new chat",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 289.0,
+     "spec_decode": "prompt lookup",
+     "context": "New code; new chat",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 245.0,
+     "spec_decode": "prompt lookup",
+     "context": "New code; 60K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 243.0,
+     "spec_decode": "prompt lookup",
+     "context": "New code; 60K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 243.0,
+     "spec_decode": "prompt lookup",
+     "context": "New code; 180K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 242.0,
+     "spec_decode": "prompt lookup",
+     "context": "New code; 180K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 239.0,
+     "spec_decode": "prompt lookup",
+     "context": "Reasoning; new chat",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 242.0,
+     "spec_decode": "prompt lookup",
+     "context": "Reasoning; new chat",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 205.0,
+     "spec_decode": "prompt lookup",
+     "context": "Reasoning; 60K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 206.0,
+     "spec_decode": "prompt lookup",
+     "context": "Reasoning; 60K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 203.0,
+     "spec_decode": "prompt lookup",
+     "context": "Reasoning; 180K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 195.0,
+     "spec_decode": "prompt lookup",
+     "context": "Reasoning; 180K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 188.0,
+     "spec_decode": "prompt lookup",
+     "context": "Prose; new chat",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 187.0,
+     "spec_decode": "prompt lookup",
+     "context": "Prose; new chat",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 158.0,
+     "spec_decode": "prompt lookup",
+     "context": "Prose; 60K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 158.0,
+     "spec_decode": "prompt lookup",
+     "context": "Prose; 60K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "Slipstream",
+     "tps": 154.0,
+     "spec_decode": "prompt lookup",
+     "context": "Prose; 180K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "EXL3",
+     "engine": "9070XT-Qwen4 (upstream Windows port)",
+     "tps": 155.0,
+     "spec_decode": "prompt lookup",
+     "context": "Prose; 180K context",
+     "how": "Three answers of up to 900 tokens, temperature 1, top-p 0.95, top-k 20."
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/slipstream-rx-9070-xt-16gb-qwen4-windows/"
+  },
+  {
+   "slug": "wuller-rtx-5080-16gb-qwen4-ollama-moe",
+   "title": "RTX 5080 16 GB: Qwen4 35B-A3B at 68.4 tok/s with an Ollama MoE wrapper",
+   "gpus": "1x NVIDIA RTX 5080 16 GB",
+   "vram_gb": 16,
+   "cpu": "Intel Core Ultra 9 285K",
+   "motherboard": "",
+   "ram": "125 GB",
+   "psu": "",
+   "power": "",
+   "other": "Experts stored in system RAM with a cache of frequently used experts on the GPU. The author reports a parallel two-request total of 71.0 tok/s for the default profile.",
+   "cost": null,
+   "currency": "",
+   "source": "https://github.com/Wuller/ollama-qwen4-moe-rtx5080",
+   "credit": "Wuller (ollama-qwen4-moe-rtx5080)",
+   "note": "Single machine; another GPU process ran during testing. The author considers differences below about 5% equivalent. Profiles differ in KV cache, context and threads. Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "Ollama qwen4:35b-a3b",
+     "engine": "Ollama 0.40.26 (MoE wrapper)",
+     "tps": 68.4,
+     "spec_decode": "off",
+     "context": "Configured context 512K; q4_0 KV cache; 6.5 GiB GPU expert cache",
+     "how": "Average of three different requests, thinking off, num_predict=384, temperature 0.2.",
+     "batch": 1
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "Ollama qwen4:35b-a3b",
+     "engine": "Ollama 0.40.26",
+     "tps": 24.3,
+     "spec_decode": "MTP (4 draft tokens)",
+     "context": "Configured context 262K; stock Ollama; q8_0 KV cache",
+     "how": "Average of three different requests, thinking off, num_predict=384, temperature 0.2.",
+     "batch": 1
+    },
+    {
+     "model": "Qwen4 35B-A3B",
+     "quant": "Ollama qwen4:35b-a3b",
+     "engine": "Ollama 0.40.26 (MoE wrapper)",
+     "tps": 37.2,
+     "spec_decode": "MTP",
+     "context": "Configured context 512K; q4_0 KV cache; 3 GiB GPU expert cache",
+     "how": "Average of three different requests, thinking off, num_predict=384, temperature 0.2.",
+     "batch": 1,
+     "prefill_tps": 211.0,
+     "prefill_tokens": 39270,
+     "prefill_len": "39,270 tokens",
+     "prefill_metric": "Prefill of a 39,270-token prompt, tok/s",
+     "est_ttft_8k_s_calculated": 38.82
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/wuller-rtx-5080-16gb-qwen4-ollama-moe/"
+  },
+  {
+   "slug": "xylolabs-dgx-spark-llama-3-3-70b-nvfp4",
+   "title": "NVIDIA DGX Spark: Llama 3.3 70B NVFP4 at 5.8 tok/s with vLLM",
+   "gpus": "1x Nvidia GB10 (unified, DGX Spark)",
+   "vram_gb": 128,
+   "cpu": "",
+   "motherboard": "",
+   "ram": "128 GB LPDDR5x unified",
+   "psu": "",
+   "power": "",
+   "other": "",
+   "cost": null,
+   "currency": "",
+   "source": "https://huggingface.co/Xylolabs/Llama-3.3-70B-Instruct-NVFP4/tree/3f5bbab665b618285c150a2fa575b908e8ac629f",
+   "credit": "Xylolabs (model card)",
+   "note": "Verified by RigBase 2027-01-01.",
+   "results": [
+    {
+     "model": "Llama 3.3 70B",
+     "quant": "Xylolabs NVFP4 (W4A16)",
+     "engine": "vLLM 0.34.0",
+     "tps": 5.8,
+     "spec_decode": "not stated",
+     "context": "One user, 2,048-token prompt, --linear-backend humming",
+     "how": "Publisher-reported.",
+     "prefill_tps": 655.0,
+     "prefill_tokens": 2048,
+     "prefill_len": "2,048 tokens",
+     "prefill_metric": "Prefill of a 2,048-token prompt, tok/s",
+     "est_ttft_8k_s_calculated": 12.51
+    }
+   ],
+   "page_url": "https://getrigbase.com/builds/xylolabs-dgx-spark-llama-3-3-70b-nvfp4/"
   }
  ]
 }
